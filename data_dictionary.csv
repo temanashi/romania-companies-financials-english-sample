@@ -1,0 +1,76 @@
+table,column,type,description,source,fill_rate_pct
+companies,cui,string,CUI tax code (join key to financial_statements). Blank where the registry carries CUI 0 or no valid CUI.,ONRC OD_FIRME.CUI,98.83
+companies,registration_number,string,Trade-register number (cod de inmatriculare). One row per registration.,ONRC OD_FIRME.COD_INMATRICULARE,100.0
+companies,company_name,string,"Registered name in Romanian, as published (not translated).",ONRC OD_FIRME.DENUMIRE,100.0
+companies,registration_date,date,"Registration date, ISO YYYY-MM-DD.",ONRC OD_FIRME.DATA_INMATRICULARE,100.0
+companies,legal_form_original,string,"Legal-form code as published (e.g. SRL, SA).",ONRC OD_FIRME.FORMA_JURIDICA,100.0
+companies,legal_form_en,string,Legal form in English (literal translation; legacy cooperative codes are marked 'legacy').,Derived: Law 31/1990 etc.; see README,100.0
+companies,legal_form_ro,string,Legal form in Romanian.,Derived code table,100.0
+companies,county,string,"County (judet) in English, incl. Bucharest (municipality).",ONRC ADR_JUDET mapped via judet table,99.99
+companies,county_ro,string,County name in Romanian (modern orthography).,ONRC ADR_JUDET normalised,99.99
+companies,county_iso_3166_2,string,ISO 3166-2:RO county code.,ISO 3166-2:RO,99.99
+companies,county_nuts3,string,Eurostat NUTS3 code.,Eurostat geo codelist,99.99
+companies,locality,string,Locality (municipality/city/commune) in Romanian as published. Street-level address is removed by design.,ONRC ADR_LOCALITATE,99.99
+companies,postal_code,string,Postal code as published (may be legacy/short forms).,ONRC ADR_COD_POSTAL,71.85
+companies,status_codes,string,"All registry status codes for this registration, ';'-separated (official ONRC N_STARE_FIRMA codes). A company can carry several.",ONRC OD_STARE_FIRMA,100.0
+companies,status_en,string,"Status labels in English (literal translation), '; '-separated, same order as status_codes.",ONRC N_STARE_FIRMA + translation,100.0
+companies,status_original,string,"Status labels in Romanian (official), '; '-separated, same order as status_codes.",ONRC N_STARE_FIRMA,100.0
+companies,is_active,boolean,true iff status_codes contains 1048 (functiune / in operation). Rule disclosed in README; other codes may co-occur.,Derived from status_codes,100.0
+companies,is_deregistered,boolean,true iff status_codes contains 1084 (radiata / deregistered).,Derived from status_codes,100.0
+companies,authorized_caen_count,integer,Number of authorized CAEN activity rows for this registration in authorized_activities.csv.,ONRC OD_CAEN_AUTORIZAT,100.0
+companies,primary_caen_code,string,"Filled ONLY where exactly one authorized CAEN activity exists (then it is the sole activity). ONRC publishes no primary-activity flag, so multi-activity companies are blank here; see authorized_activities.csv.",Derived from OD_CAEN_AUTORIZAT,14.44
+companies,primary_caen_version,string,CAEN revision of primary_caen_code.,ONRC VER_CAEN_AUTORIZAT,14.44
+companies,caen_code,string,Same as primary_caen_code (kept for schema compatibility).,Derived,14.44
+companies,caen_name_en,string,English name of primary_caen_code (Eurostat NACE label); blank for CAEN 1998/2003 sole activities.,Eurostat NACE Rev.2/Rev.2.1,11.5
+companies,caen_division_en,string,English CAEN division name of the primary code.,Eurostat NACE,11.5
+companies,caen_section_en,string,English CAEN section name of the primary code.,Eurostat NACE,11.5
+companies,has_financials_2023,boolean,true iff this company's CUI has a delivered 2023 financial row. ,Derived from financial join,100.0
+companies,has_financials_2024,boolean,true iff this company's CUI has a delivered 2024 financial row. ,Derived from financial join,100.0
+companies,has_financials_2025,boolean,true iff this company's CUI has a delivered 2025 financial row. Blank in the free sample (no 2025 information).,Derived from financial join,100.0
+financial_statements,cui,string,CUI tax code (join key to companies.cui).,Ministry of Finance filing files,100.0
+financial_statements,filing_year,integer,"Financial-statement year: 2023, 2024 or 2025.",Source file year,100.0
+financial_statements,filing_type,string,UU = abbreviated balance sheet filers; BL_BS_SL = long/short balance sheet + annual reporting filers; IR = IFRS annual reporting.,Source file,100.0
+financial_statements,financial_source,string,Edition used: 2023_actualizat / 2024_actualizat (updated editions) or 2025 (standard).,data.gov.ro dataset,100.0
+financial_statements,caen_code,string,"CAEN activity code as reported with the filing (4-digit, zero-padded). The filing files carry no CAEN version column.",Filing file CAEN,100.0
+financial_statements,caen_name_en,string,English CAEN class name where the revision could be determined or both revisions share the same English name; blank when ambiguous (see caen_version_ambiguous and the two candidate columns).,Eurostat NACE Rev.2/Rev.2.1,92.43
+financial_statements,caen_name_en_rev2,string,Candidate English name if the code is CAEN Rev.2 (2008).,Eurostat NACE Rev.2,96.47
+financial_statements,caen_name_en_rev3,string,Candidate English name if the code is CAEN Rev.3 (2025).,Eurostat NACE Rev.2.1,70.13
+financial_statements,caen_version_determined,string,"Determined CAEN revision, or blank if it could not be determined.",Derived; see caen_version_basis,85.76
+financial_statements,caen_version_ambiguous,boolean,true iff the English activity name cannot be uniquely determined because Rev.2/Rev.3 names differ and the revision is unknown.,Derived,100.0
+financial_statements,caen_version_basis,string,"How the revision was determined: authorized_caen_version (the company's ONRC authorized activities contain this code in exactly one of Rev.2/Rev.3), code_exists_only_in_rev2/rev3, authorized_both_versions, no_authorized_evidence, code_in_neither_revision.",Derived,100.0
+financial_statements,caen_division_en,string,English division name under the determined revision (or where both agree).,Eurostat NACE,92.43
+financial_statements,caen_section_en,string,English section name under the determined revision.,Eurostat NACE,92.43
+financial_statements,fixed_assets_total_ron,number,"Fixed assets - total (I1 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I1,64.42
+financial_statements,current_assets_total_ron,number,"Current assets - total (I2 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I2,97.39
+financial_statements,inventories_ron,number,"Inventories (I3 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I3,52.98
+financial_statements,receivables_ron,number,"Receivables (I4 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I4,81.53
+financial_statements,cash_and_bank_accounts_ron,number,"Cash and bank accounts (I5 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I5,95.54
+financial_statements,prepaid_expenses_ron,number,"Prepaid expenses (I6 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I6,25.33
+financial_statements,debts_total_ron,number,"Debts / liabilities - total (I7 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I7,100.0
+financial_statements,deferred_income_ron,number,"Deferred income (I8 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I8,15.53
+financial_statements,provisions_ron,number,"Provisions (I9 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I9,9.12
+financial_statements,capital_total_ron,number,"Capital - total (I10 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I10,99.99
+financial_statements,subscribed_paid_up_capital_ron,number,"Subscribed paid-up capital (I11 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I11,96.52
+financial_statements,patrimony_of_autonomous_administration_ron,number,"Patrimony of the autonomous administration (I12 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I12,8.22
+financial_statements,net_turnover_ron,number,"Net turnover (I13 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I13,79.65
+financial_statements,total_income_ron,number,"Total income (I14 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I14,99.79
+financial_statements,total_expenses_ron,number,"Total expenses (I15 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I15,90.14
+financial_statements,gross_profit_ron,number,"Gross profit (I16 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I16,99.56
+financial_statements,gross_loss_ron,number,"Gross loss (I17 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I17,99.31
+financial_statements,net_profit_ron,number,"Net profit (I18 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I18,99.56
+financial_statements,net_loss_ron,number,"Net loss (I19 in source), RON (lei); unit not stated in the official definition file - see README currency note. Blank = not reported in source (kept distinct from 0).",Ministry of Finance I19,99.31
+financial_statements,average_employees,number,"Average number of employees (I20 in source), headcount (persons). Blank = not reported in source (kept distinct from 0).",Ministry of Finance I20,64.31
+financial_statements,net_turnover_usd,number,net_turnover_ron converted to USD at the ECB annual-average rate for the filing year (exchange_rate_ron_per_usd). Convenience conversion only; RON column is authoritative.,Derived: ECB annual average via Eurostat ert_bil_eur_a,79.65
+financial_statements,net_profit_usd,number,net_profit_ron converted to USD at the ECB annual-average rate for the filing year (exchange_rate_ron_per_usd). Convenience conversion only; RON column is authoritative.,Derived: ECB annual average via Eurostat ert_bil_eur_a,99.56
+financial_statements,capital_total_usd,number,capital_total_ron converted to USD at the ECB annual-average rate for the filing year (exchange_rate_ron_per_usd). Convenience conversion only; RON column is authoritative.,Derived: ECB annual average via Eurostat ert_bil_eur_a,99.99
+financial_statements,exchange_rate_ron_per_usd,number,"RON per 1 USD, ECB annual-average cross rate for the filing year (EUR/RON annual average divided by EUR/USD annual average; Eurostat ert_bil_eur_a, source ECB). 2023: 4.9467/1.0813; 2024: 4.9746/1.0824; 2025: 5.0424/1.1300.",ECB via Eurostat ert_bil_eur_a,100.0
+authorized_activities,registration_number,string,Trade-register number (join key to companies).,ONRC OD_CAEN_AUTORIZAT,100.0
+authorized_activities,cui,string,CUI of the registration (blank where registry CUI is 0/invalid).,ONRC OD_FIRME,100.0
+authorized_activities,caen_code,string,Authorized CAEN activity code (4-digit).,ONRC COD_CAEN_AUTORIZAT,100.0
+authorized_activities,caen_version_code,integer,"ONRC CAEN version code: 0=1998, 1=2003, 2=Rev.2 (2008), 3=Rev.3 (2025).",ONRC VER_CAEN_AUTORIZAT,100.0
+authorized_activities,caen_revision,string,CAEN revision label for caen_version_code.,ONRC N_VERSIUNE_CAEN,100.0
+authorized_activities,caen_name_en,string,English class name (Eurostat NACE label) for Rev.2/Rev.3 rows; blank for 1998/2003 rows (no official English mapping used).,Eurostat NACE,95.23
+authorized_activities,caen_name_ro,string,Romanian class name as published by ONRC.,ONRC N_CAEN,100.0
+unmatched_financials,cui,string,Filing CUI with no matching kept legal entity in the registry snapshot.,Filing files vs ONRC,100.0
+unmatched_financials,filing_year,integer,Financial-statement year.,Source file year,100.0
+unmatched_financials,filing_type,string,UU / BL_BS_SL / IR (see financial_statements.filing_type).,Source file,100.0
