@@ -1,3 +1,8 @@
+<!-- funnel-cta-2026-12-18 -->
+> **Free sample, no checkout:** [romania-companies-financials-free-sample.zip](https://temanashi.pages.dev/en/data/romania-companies-financials/download/romania-companies-financials-free-sample.zip) — 400 companies + 281 financial rows, full schema.
+> **Full dataset: $79 one-time** (no subscription) — [get it on Gumroad](https://temanashi.gumroad.com/l/evtrjo?utm_source=github&utm_medium=sample&utm_campaign=romania-companies-financials). 2,873,868 legal entities joined to 2,827,108 financial-statement rows (2023-2025), 99.83-99.85% join rate.
+> **Refund:** full refund if the delivered files do not match the facts on the product page.
+
 # Romania Companies with Financial Statements — English Sample
 
 Free sample of an English edition of Romania's official company registry joined to filed financial statements (ONRC snapshot 2026-12-03 × Ministerul Finanțelor 2023–2025, via data.gov.ro, CC BY 4.0).
